@@ -1,16 +1,16 @@
 import jwt from 'jsonwebtoken';
 import { pool } from '../config/database.js';
+import { extractBearerToken } from '../utils/auth-helpers.js';
 
 // Middleware d'authentification pour les routes Express
 export async function authenticate(req, res, next) {
   try {
-    const authHeader = req.headers.authorization;
+    const token = extractBearerToken(req.headers.authorization);
     
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (!token) {
       return res.status(401).json({ error: 'Token manquant' });
     }
 
-    const token = authHeader.replace('Bearer ', '');
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     // Vérifier que l'utilisateur existe toujours
